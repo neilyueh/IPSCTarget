@@ -71,43 +71,107 @@
 
 靶機原廠的程式（`GODotTetris.arm64` 等）不在 repo 裡。
 
-## 使用方式
+## 使用方式（各作業系統操作手冊）
 
-1. 電腦和靶機連同一個 Wi-Fi（收命中資料用）。
-2. **建議雙擊 [`monitor/start.command`](monitor/start.command)** 打開網頁：它會在本機開一個小網頁伺服器，用 Chrome 打開 `http://localhost:8765/index.html`。這樣 Chrome 會**記住麥克風和藍牙權限**，第一次選「造訪這個網站時允許」之後就不會再一直問（直接打開 `index.html` 檔案時 Chrome 記不住，語音每次重新啟動都會再跳出權限視窗）。第一次雙擊若 macOS 擋下，請在 Finder 對它按右鍵 →「打開」。用 localhost 打開時，靶機清單、名稱等設定要重新設定一次（會自動搜尋到靶機）。也可以直接用 **Chrome 或 Edge** 打開 [`monitor/index.html`](monitor/index.html)（要拿到別台電腦用時，複製整個 `monitor` 資料夾：`index.html` 和放靶圖的 `target-images.js` 要放在一起；若藍牙按鈕沒反應，改用 `python3 -m http.server` 開 `http://localhost:8000`）。
-3. 頁面會連上記住的靶機，並自動搜尋同網段的其他靶機。左上角顯示「已連線 N/N 台」就可以開始打。
-4. 每張靶卡的縮放要和那台靶機畫面下方的 Zoom 一致，A/C/D 判定才會準。
-5. 建議把每台靶機的名稱改成好認的（例如「左」「中」「右」），並在路由器替每台固定 IP；頁面靠 IP 分辨靶機。
-6. 要遠端控制：按靶卡上的「藍牙」（或直接按任一控制鍵），在跳出的裝置清單選**那一台**對應的 **GR-WOLF ET …**，允許藍牙權限即可（macOS 第一次會要求在「系統設定 → 隱私權與安全性 → 藍牙」允許 Chrome）。控制走藍牙，和 Wi-Fi 連線互相獨立。重新整理頁面後要再選一次裝置。
+### 先看這裡：哪台裝置能做什麼
 
-### 登入後自動開網頁伺服器（建議固定使用的 Mac）
+| 裝置 | 看命中、計分 | 藍牙遙控（換靶、清除、進靶畫面） | 語音「重來」 | 怎麼打開 |
+|---|---|---|---|---|
+| **Mac**（Chrome / Edge） | ✅ | ✅ | ✅ | 雙擊 `start.command`，或設定登入自動啟動 |
+| **Windows**（Chrome / Edge） | ✅ | ✅ | ✅ | 雙擊 `start-windows.bat` |
+| **Linux**（Chrome） | ✅ | ⚠️ 看藍牙驅動，未測試 | ✅ | 終端機執行 `serve.py` |
+| **iPad / iPhone** | ✅ | ↪️ 轉給電腦送 | ❌ | 掃電腦網頁上的 QR code |
+| **Android 手機／平板** | ✅ | ↪️ 轉給電腦送 | ❌ | 掃電腦網頁上的 QR code |
 
-不想每次都雙擊 `start.command`，可以讓 Mac 登入後就自動在背景開好網頁伺服器，之後隨時用 Chrome 打開 **http://localhost:8765/index.html**（建議加入書籤）。
+- 「↪️ 轉給電腦送」：平板／手機上按的 ◀ ▶、◎、⌂ 會交給開著網頁的那台電腦，由電腦用藍牙送給靶機（見下方「iPad / iPhone」）。
+- Safari、Firefox 不支援網頁藍牙和語音辨識，**電腦請用 Chrome 或 Edge**。
 
-在新的 Mac 上設定：
+**每種裝置都一樣要注意的事**
+
+1. 裝置和靶機要連**同一個 Wi-Fi**（命中資料走 Wi-Fi）。
+2. 頁面會連上記住的靶機，並自動搜尋同網段的其他靶機。左上角顯示「已連線 N/N 台」就可以開始打。
+3. 每張靶卡的縮放要和那台靶機畫面下方的 Zoom 一致，A/C/D 判定才會準。
+4. 建議把每台靶機的名稱改成好認的（例如「左」「中」「右」），並在路由器替每台**固定 IP**；頁面靠 IP 分辨靶機。
+5. 遠端控制走**藍牙**，和 Wi-Fi 連線互相獨立：按靶卡上的「藍牙」（或直接按任一控制鍵），在跳出的裝置清單選**那一台**對應的 **GR-WOLF ET …**。電腦要在靶機的藍牙範圍內（約 10 公尺）。
+6. 一定要用 **`http://localhost:8765/`** 打開（靠下面各系統的啟動檔）：Chrome 只在 localhost（或 https）網址開放藍牙和麥克風，也才會**記住權限**。直接雙擊 `index.html` 檔案也能看命中，但藍牙、麥克風權限每次都會再問。
+7. 換一台電腦用時，複製整個 `monitor` 資料夾（`index.html` 和放靶圖的 `target-images.js` 要放在一起）。用 localhost 第一次打開時，靶機清單、名稱等要重新設定一次（會自動搜尋到靶機）。
+
+### Mac
+
+**第一次設定**
 
 1. 把 repo clone 到想放的地方，例如 `git clone <repo 網址> ~/IPSCTarget`。**不要放在「桌面」「文件」「下載」**，macOS 會擋背景程式讀這幾個資料夾，網頁會打不開。
 2. 確認有 `python3`：在終端機打 `python3 --version`；沒有的話執行 `xcode-select --install`（或用 Homebrew 安裝）。
-3. 雙擊 [`monitor/install-autostart.command`](monitor/install-autostart.command)（第一次若被擋，在 Finder 按右鍵 →「打開」），或在終端機執行 `~/IPSCTarget/monitor/install-autostart.command`。看到「完成！」就好了。
-4. 用 Chrome 打開 `http://localhost:8765/index.html`，允許麥克風一次，之後就會記住。
+3. 安裝 Google Chrome（沒有的話 `start.command` 會用預設瀏覽器打開，Safari 不能用藍牙）。
 
-說明：
+**每次使用**
 
-- 它會建立 `~/Library/LaunchAgents/com.ipsctarget.monitor-web.plist`，用 macOS 的 launchd 在每次登入時執行 `python3 monitor/serve.py 8765`，提供 `monitor` 資料夾。同一個 Wi-Fi 的 iPad／手機也連得到（見下方「從 iPad 看」）。
+1. 雙擊 [`monitor/start.command`](monitor/start.command)：它會在本機開一個小網頁伺服器，用 Chrome 打開 `http://localhost:8765/index.html`。第一次雙擊若 macOS 擋下，請在 Finder 對它按右鍵 →「打開」。
+2. 第一次按「藍牙」時，macOS 會要求在「系統設定 → 隱私權與安全性 → 藍牙」允許 Chrome；麥克風選「造訪這個網站時允許」，之後就會記住。
+3. 第一次若 macOS 問「是否允許 python3 接受連入連線」，請選「允許」，iPad 才連得進來。
+
+**登入後自動開網頁伺服器（建議固定使用的 Mac）**
+
+不想每次都雙擊 `start.command`，可以讓 Mac 登入後就自動在背景開好網頁伺服器，之後隨時用 Chrome 打開 **http://localhost:8765/index.html**（建議加入書籤）。
+
+1. 雙擊 [`monitor/install-autostart.command`](monitor/install-autostart.command)（第一次若被擋，在 Finder 按右鍵 →「打開」），或在終端機執行 `~/IPSCTarget/monitor/install-autostart.command`。看到「完成！」就好了。
+2. 用 Chrome 打開 `http://localhost:8765/index.html`，允許麥克風一次，之後就會記住。
+
+- 它會建立 `~/Library/LaunchAgents/com.ipsctarget.monitor-web.plist`，用 macOS 的 launchd 在每次登入時執行 `python3 monitor/serve.py 8765`，提供 `monitor` 資料夾。同一個 Wi-Fi 的 iPad／手機也連得到。
 - 伺服器意外停掉時約 10 秒內會自動重開；錯誤訊息記在 `~/Library/Logs/ipsctarget-web.log`。
 - 搬動專案資料夾或更新 python 後，再雙擊一次 `install-autostart.command` 即可（可以重複執行）。
 - 裝好之後 `start.command` 照樣能用：它看到伺服器已經在跑，就直接打開 Chrome。
-
-### 從 iPad 看
-
-用 `start.command` 或自動啟動開的網頁，上方會顯示 **📱 iPad：http://192.168.x.x:8765/**（這台 Mac 目前的區網 IP，點一下可複製），右側下方也有這個網址的 **QR code**。iPad 連同一個 Wi-Fi，用相機掃 QR code，或在 Safari／Chrome 輸入這個網址，就能看到彈著和分數。
-
-- **Mac 自己請繼續用 `http://localhost:8765/`**：Chrome 只在 localhost（或 https）網址開放藍牙和麥克風，在 Mac 上打 `http://192.168.x.x:8765/` 會顯示「藍牙只能在 localhost 使用」。
-- iPad 上所有瀏覽器（包括 Chrome）都**不支援網頁藍牙**。所以 iPad 上的 ◀ ▶ 換靶、◎ 清除、⌂、「進靶畫面」、「全部清除」會**轉給 Mac**：`serve.py` 收下指令，Mac 上開著的 Chrome 網頁（`localhost:8765`）用藍牙送給靶機，再把結果回報給 iPad。條件是 Mac 的 Chrome 要開著這個網頁、那台靶要在 Mac 上連好藍牙；做不到時 iPad 會說原因（例如「Mac 上的網頁沒開」），◀ ▶ 和 ◎ 則退回只改 iPad 自己的畫面。連藍牙本身（「藍牙」按鈕、「自動進 IPSC 紙靶」）只能在 Mac 上做。語音「重來」在 iPad 上不能用（http 網址拿不到麥克風）。
-- **iPad 的靶會和 Mac 同步**：Mac 的 Chrome 開著這個網頁時，iPad 一連上就改用 Mac 的靶機清單、名稱、縮放、目前顯示的靶和已打的彈著，之後 Mac 上的換靶、校正、清除、新彈著也會即時出現在 iPad 上（顯示「已和 Mac 同步」）。在 iPad 上改名字、縮放、校正、加入或移除靶機、清除紀錄、改計分模式，也會一起改到 Mac。Mac 的網頁關掉時 iPad 會說「Mac 上的網頁關了」，改回用自己記的清單（第一次打開時會自動搜尋靶機，也可以手動加入靶機 IP）。
-- Mac 的 IP 若變了（路由器重新分配），網頁上方顯示的網址會跟著更新；想固定的話，在路由器把這台 Mac 設成固定 IP。
-- 第一次若 macOS 問「是否允許 python3 接受連入連線」，請選「允許」。
 - 取消：雙擊 [`monitor/uninstall-autostart.command`](monitor/uninstall-autostart.command)。
+
+### Windows
+
+（Windows 版還沒在實機上測過；有問題請把畫面拍下來。）
+
+**第一次設定**
+
+1. 到 https://www.python.org/downloads/ 安裝 Python 3，安裝時**勾選「Add python.exe to PATH」**。
+2. 把整個 `monitor` 資料夾複製到 Windows 電腦（例如 `C:\IPSC\monitor`）。
+3. 用 Chrome 或 Edge 都可以（Windows 內建 Edge）。電腦要有藍牙（筆電通常有；桌機可插 USB 藍牙接收器），並在「設定 → 藍牙與裝置」把藍牙打開。**不用在 Windows 設定裡配對靶機**，網頁會自己連。
+
+**每次使用**
+
+1. 雙擊 `monitor\start-windows.bat`。會多一個縮小的「IPSC monitor server」視窗，**用網頁時不要關掉它**；接著會用 Chrome（沒有就用 Edge）打開 `http://localhost:8765/index.html`。
+2. 第一次啟動時，Windows 防火牆會問要不要讓 Python 連網，選允許「**私人網路**」，iPad 才連得進來。
+3. 第一次若 Windows 跳出「Windows 已保護您的電腦」，按「其他資訊 → 仍要執行」。
+4. 藍牙和麥克風權限在瀏覽器第一次問時選允許，之後就會記住。
+
+**開機自動啟動（可選）**
+
+按 `Win + R`，輸入 `shell:startup` 按 Enter，把 `start-windows.bat` 的**捷徑**放進打開的資料夾（在 bat 上按右鍵 →「顯示其他選項」→「建立捷徑」，再把捷徑拖進去）。之後每次登入都會自動開好伺服器並打開網頁。要取消就把捷徑刪掉。
+
+**和 Mac 不同的地方**
+
+- `start.command`、`install-autostart.command` 是 Mac 專用，Windows 上不能用。
+- 念時間的語音改用 Windows 內建的中文語音（Mac 是「美佳」），聲音會不一樣；沒有中文語音時，到「設定 → 時間與語言 → 語音」加入「中文（台灣）」。
+- 網頁和 `serve.py` 的部分提示文字寫的是「Mac」，在 Windows 上就是指這台電腦。
+
+### Linux
+
+（未測試。）裝好 `python3` 和 Google Chrome，在終端機執行：
+
+```sh
+cd monitor && python3 serve.py 8765
+```
+
+再用 Chrome 打開 `http://localhost:8765/index.html`。看命中、計分、語音都可以；網頁藍牙在 Linux 上要看 BlueZ 版本，若「藍牙」按鈕沒反應，到 `chrome://flags` 打開 **Experimental Web Platform features** 後重開 Chrome。
+
+### iPad / iPhone
+
+用電腦（Mac 或 Windows）的 `start.command` / `start-windows.bat` 或自動啟動開的網頁，上方會顯示 **📱 iPad：http://192.168.x.x:8765/**（這台電腦目前的區網 IP，點一下可複製），右側下方也有這個網址的 **QR code**。iPad 連同一個 Wi-Fi，用相機掃 QR code，或在 Safari／Chrome 輸入這個網址，就能看到彈著和分數。
+
+- **電腦自己請繼續用 `http://localhost:8765/`**：在電腦上打 `http://192.168.x.x:8765/` 會顯示「藍牙只能在 localhost 使用」。
+- iPad 上所有瀏覽器（包括 Chrome）都**不支援網頁藍牙**。所以 iPad 上的 ◀ ▶ 換靶、◎ 清除、⌂、「進靶畫面」、「全部清除」會**轉給電腦**：`serve.py` 收下指令，電腦上開著的 Chrome 網頁（`localhost:8765`）用藍牙送給靶機，再把結果回報給 iPad。條件是電腦的 Chrome 要開著這個網頁、那台靶要在電腦上連好藍牙；做不到時 iPad 會說原因（例如「Mac 上的網頁沒開」），◀ ▶ 和 ◎ 則退回只改 iPad 自己的畫面。連藍牙本身（「藍牙」按鈕、「自動進 IPSC 紙靶」）只能在電腦上做。語音「重來」在 iPad 上不能用（http 網址拿不到麥克風）。
+- **iPad 的靶會和電腦同步**：電腦的 Chrome 開著這個網頁時，iPad 一連上就改用電腦的靶機清單、名稱、縮放、目前顯示的靶和已打的彈著，之後電腦上的換靶、校正、清除、新彈著也會即時出現在 iPad 上（顯示「已和 Mac 同步」）。在 iPad 上改名字、縮放、校正、加入或移除靶機、清除紀錄、改計分模式，也會一起改到電腦。電腦的網頁關掉時 iPad 會說「Mac 上的網頁關了」，改回用自己記的清單（第一次打開時會自動搜尋靶機，也可以手動加入靶機 IP）。
+- 電腦的 IP 若變了（路由器重新分配），網頁上方顯示的網址會跟著更新；想固定的話，在路由器把這台電腦設成固定 IP。
+
+### Android 手機／平板
+
+和 iPad 一樣：連同一個 Wi-Fi，用相機（或 Google 智慧鏡頭）掃電腦網頁上的 QR code，用 Chrome 打開。換靶、清除等按鈕一樣轉給電腦用藍牙送；語音「重來」不能用（http 網址拿不到麥克風）。
 
 ## 運作原理
 
@@ -175,17 +239,6 @@ WebSocket 通道**不會**轉發電腦送出的指令（靶機伺服器只把它
 遊戲端對**同一個** directive 有 0.5 秒節流，頁面發送端也做了 0.6 秒節流。
 其他通道（供參考）：REST API（`/system/volume/increase`、`/game/start`、`/netlink/status` 等）、
 `{"action":"forward","content":{"command":"query_version"}}` 可查韌體版本（目前 1.0.7）。
-
-## 在 Windows 電腦上使用
-
-網頁本身（`index.html`）在 Windows 的 **Chrome 或 Edge** 上就能跑，連靶機、藍牙遙控、語音（用 Windows 內建的中文語音）都是瀏覽器的功能，跟作業系統無關。要用 localhost 網址（記住麥克風、藍牙權限）或讓 iPad 掃 QR code 連進來，才需要小網頁伺服器 `serve.py`：
-
-1. 到 https://www.python.org/downloads/ 安裝 Python 3，安裝時勾選「Add python.exe to PATH」。
-2. 把整個 `monitor` 資料夾複製到 Windows 電腦。
-3. 雙擊 `start-windows.bat`。會多一個最小化的「IPSC monitor server」視窗，**用網頁時不要關掉它**。
-4. 第一次啟動時 Windows 防火牆會問要不要讓 Python 連網，選允許「私人網路」，iPad 才連得進來。
-
-Mac 專用的 `start.command`、`install-autostart.command` 在 Windows 上不能用；開機自動啟動目前只有 Mac 版。網頁和 `serve.py` 的部分提示文字寫的是「Mac」，在 Windows 上就是指這台電腦。Windows 版還沒在實機上測過。
 
 ## 限制
 
