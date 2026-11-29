@@ -393,7 +393,9 @@ function loadTargets() {
     const old = load('ipsc.ip');                 // migrate the single-target setting
     list = [{ ip: old || '192.168.86.60', name: '靶 1', zoom: Number(load('ipsc.zoom')) || 1 }];
   }
-  for (const it of list) if (it && it.ip) targets.push(makeTarget(it));
+  // The patched target app boots straight into the IPSC paper target, so every
+  // target starts on DEFAULT_KIND when the page opens (the last-used kind is not restored).
+  for (const it of list) if (it && it.ip) targets.push(makeTarget({ ...it, kind: DEFAULT_KIND }));
 }
 
 // ---------- Which target is on screen ----------
