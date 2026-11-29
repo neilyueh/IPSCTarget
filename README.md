@@ -196,6 +196,6 @@ WebSocket 通道**不會**轉發電腦送出的指令（靶機伺服器只把它
 1. 開機後第一次進主選單，會自動按「靶」進入練習畫面（從練習畫面返回主選單時不會再自動跳，也不影響軟體更新 OTA 模式）。
 2. 練習畫面直接從 IPSC 紙靶開始，不再從靶心開始。
 
-安裝：用它取代 USB（GameDisk）上的 `GODotTetris.arm64`，`start.sh` 和 `metadata.json` 不用動（簽章只檢查 `start.sh`）。要還原，就把原檔放回去（`backup/` 裡有一份）。
+安裝：用它取代 USB（GameDisk）上的 `GODotTetris.arm64`，`start.sh` 和 `metadata.json` 不用動（簽章只檢查 `start.sh`）。要還原，就把原檔放回去：`IPSC_Target_origional_DISK/` 保留了全部原始的靶機檔案（主程式 SHA-256 `02befd4e3c67985c4a83fe0bdd6a14de0cf647406b2b0b464642d904d13cc4b2`），請勿修改這個資料夾。
 
 主程式檔太大，不放進 git。要重新產生，用 `autoboot-ipsc/tools/` 裡的工具，從原廠的 `GODotTetris.arm64` 重做（解出 .gdc → `apply.py` 修改 → `repack.py` 重新打包）。靶機韌體更新後，原廠程式會換掉，到時要用新版程式重做。
