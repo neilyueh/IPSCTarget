@@ -29,8 +29,10 @@ class G:
         s.ids.append(name);return len(s.ids)-1
     def const(s,v):
         for i,c in enumerate(s.cs):
-            if type(c)==type(v) and c==v: return i
-        if isinstance(v,bool): s.craw+=struct.pack('<II',1,int(v))
+            if type(c)==type(v) and (c==v or c is None): return i
+        if v is None: s.craw+=struct.pack('<I',0)
+        elif isinstance(v,bool): s.craw+=struct.pack('<II',1,int(v))
+        elif isinstance(v,float): s.craw+=struct.pack('<Id',3|(1<<16),v)
         elif isinstance(v,int): s.craw+=struct.pack('<Ii',2,v)
         elif isinstance(v,str):
             e=v.encode();s.craw+=struct.pack('<II',4,len(e))+e+b'\0'*((-len(e))%4)
@@ -51,11 +53,13 @@ class G:
         return ' '.join(out)
     def lex(s,code):
         toks=[]
-        for m in re.finditer(r"\s*('(?:[^'\\]|\\.)*'|[A-Za-z_][A-Za-z_0-9]*|-?\d+|==|!=|<=|>=|\S)",code):
+        for m in re.finditer(r"\s*('(?:[^'\\]|\\.)*'|[A-Za-z_][A-Za-z_0-9]*|\d+\.\d+|\d+|==|!=|<=|>=|->|\S)",code):
             w=m.group(1)
             if w[0]=="'": toks.append((TI['LITERAL'],s.const(w[1:-1])))
-            elif w in('True','False'): toks.append((TI['LITERAL'],s.const(w=='True')))
-            elif re.fullmatch(r'-?\d+',w): toks.append((TI['LITERAL'],s.const(int(w))))
+            elif w in('true','false'): toks.append((TI['LITERAL'],s.const(w=='true')))
+            elif w=='null': toks.append((TI['LITERAL'],s.const(None)))
+            elif re.fullmatch(r'\d+\.\d+',w): toks.append((TI['LITERAL'],s.const(float(w))))
+            elif re.fullmatch(r'\d+',w): toks.append((TI['LITERAL'],s.const(int(w))))
             elif w in TI and not w[0].isupper(): toks.append((TI[w],0))
             else: toks.append((TI['IDENTIFIER'],s.ident(w)))
         return toks
@@ -75,6 +79,12 @@ class G:
         for t in s.toks[at:]: t[2]+=dl
         LM.update(nLM);CM.update(nCM)
         s.toks=s.toks[:at]+new+s.toks[at:];s.LM=LM;s.CM=CM
+    def append(s,lines):
+        base=max(t[2] for t in s.toks)+2
+        for k,(col,code) in enumerate(lines):
+            t=s.lex(code);i=len(s.toks)
+            s.LM[i]=base+k;s.CM[i]=col
+            s.toks+=[[tt,idx,base+k] for tt,idx in t]
     def save(s,path):
         b=struct.pack('<4I',len(s.ids),len(s.cs),len(s.LM),len(s.toks))
         for x in s.ids:
