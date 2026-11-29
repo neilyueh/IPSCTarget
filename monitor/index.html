@@ -211,6 +211,8 @@ body.noble .qrcard { display: none; }
 <script>
 // ---------- Target geometry (zone polygons from the target's own scenes) ----------
 // Order of targets in the target's practice (bootcamp) screen; ◀ ▶ step through it.
+// The patched app opens the practice screen on ipsc_mini (index 1) instead of 靶心 (0).
+const PRACTICE_START = 1;
 const TARGET_SEQ = ['bullseye', 'ipsc_mini', 'ipsc_mini_black_1', 'ipsc_mini_black_2', 'hostage', 'ipsc_mini_double',
   '2poppers', '3paddles', 'uspsa', 'idpa', 'idpa_ns', 'idpa_hard_cover_1', 'idpa_hard_cover_2', 'mozambique',
   'custom_target', 'dueling_tree_composite', 'texas_start_composite'];
@@ -418,7 +420,7 @@ function applyDirective(t, dir) {
   if (dir === 'left') setKind(t, t.kind - 1);
   else if (dir === 'right') setKind(t, t.kind + 1);
   else if (dir === 'homepage' || dir === 'back')
-    setKind(t, 0, '靶機回到主選單；重新進入練習畫面時會是「靶心」');
+    setKind(t, PRACTICE_START, '靶機回到主選單；重新進入練習畫面時會是「IPSC 紙靶」');
 }
 
 function addTarget(ip, name) {
@@ -1142,8 +1144,8 @@ async function goToKind(t, want) {
   toast(steps ? `${t.name}：切換中斷，請確認靶機畫面` : `${t.name}：已切換到「${SEQ_LABEL[TARGET_SEQ[t.kind]]}」`);
 }
 
-// Home → enter (練習 is the first, highlighted item of a fresh main menu) → the
-// practice screen always opens on 靶心, so one ▶ gives the IPSC paper target.
+// Home → enter (練習 is the first, highlighted item of a fresh main menu). With the
+// patched app (autoboot-ipsc/) the practice screen opens straight on the IPSC paper target.
 // Resolves to '' on success, otherwise the step that failed.
 async function enterIpsc(t) {
   if (t.moving) return '正在切換中';
@@ -1153,8 +1155,7 @@ async function enterIpsc(t) {
     await sleep(1500);
     if (!(await sendDirective(t, 'enter', true))) return '進入練習畫面';
     await sleep(2000);   // let the practice screen load
-    if (t.kind !== 0) setKind(t, 0);
-    if (!(await sendDirective(t, 'right', true))) return '切到 IPSC 紙靶';
+    if (t.kind !== PRACTICE_START) setKind(t, PRACTICE_START);
     return '';
   } finally { t.moving = false; updateKindUi(t); }
 }
