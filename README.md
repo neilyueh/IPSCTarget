@@ -63,6 +63,7 @@
 | `monitor/index.html` | 監看網頁本體（用瀏覽器直接打開） |
 | `monitor/target-images.js` | 靶機的靶圖（GR-WOLF 素材，請只自用）；要和 `index.html` 放在一起 |
 | `monitor/start.command` | 雙擊用 `http://localhost:8765` 打開網頁（Chrome 才會記住麥克風、藍牙權限） |
+| `monitor/start-windows.bat` | Windows 用：雙擊開網頁伺服器並用 Chrome（沒有就用 Edge）打開網頁（需先裝 Python 3） |
 | `monitor/install-autostart.command` | 雙擊一次，讓這台 Mac 每次登入都自動開好網頁伺服器 |
 | `monitor/uninstall-autostart.command` | 雙擊取消登入自動啟動 |
 | `docs/IPSC靶監看-使用說明.pdf` | 圖文使用說明 |
@@ -174,6 +175,17 @@ WebSocket 通道**不會**轉發電腦送出的指令（靶機伺服器只把它
 遊戲端對**同一個** directive 有 0.5 秒節流，頁面發送端也做了 0.6 秒節流。
 其他通道（供參考）：REST API（`/system/volume/increase`、`/game/start`、`/netlink/status` 等）、
 `{"action":"forward","content":{"command":"query_version"}}` 可查韌體版本（目前 1.0.7）。
+
+## 在 Windows 電腦上使用
+
+網頁本身（`index.html`）在 Windows 的 **Chrome 或 Edge** 上就能跑，連靶機、藍牙遙控、語音（用 Windows 內建的中文語音）都是瀏覽器的功能，跟作業系統無關。要用 localhost 網址（記住麥克風、藍牙權限）或讓 iPad 掃 QR code 連進來，才需要小網頁伺服器 `serve.py`：
+
+1. 到 https://www.python.org/downloads/ 安裝 Python 3，安裝時勾選「Add python.exe to PATH」。
+2. 把整個 `monitor` 資料夾複製到 Windows 電腦。
+3. 雙擊 `start-windows.bat`。會多一個最小化的「IPSC monitor server」視窗，**用網頁時不要關掉它**。
+4. 第一次啟動時 Windows 防火牆會問要不要讓 Python 連網，選允許「私人網路」，iPad 才連得進來。
+
+Mac 專用的 `start.command`、`install-autostart.command` 在 Windows 上不能用；開機自動啟動目前只有 Mac 版。網頁和 `serve.py` 的部分提示文字寫的是「Mac」，在 Windows 上就是指這台電腦。Windows 版還沒在實機上測過。
 
 ## 限制
 

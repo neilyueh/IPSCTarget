@@ -45,7 +45,7 @@ NO_CONTROLLER = "Mac 上的網頁沒開（請在 Mac 的 Chrome 開 localhost:%d
 
 
 def lan_ips():
-    """This Mac's IPv4 addresses on the local network, the default route's first."""
+    """This computer's IPv4 addresses on the local network, the default route's first."""
     ips = []
     try:
         # A UDP "connect" sends nothing; it only picks the outgoing interface.
@@ -54,13 +54,14 @@ def lan_ips():
             ips.append(s.getsockname()[0])
     except OSError:
         pass
-    for iface in ("en0", "en1", "en2", "en3"):
+    # macOS only: Windows also has an "ipconfig" command, which would print its help text here.
+    for iface in ("en0", "en1", "en2", "en3") if sys.platform == "darwin" else ():
         try:
             ip = subprocess.run(["ipconfig", "getifaddr", iface], capture_output=True,
                                 text=True, timeout=1).stdout.strip()
         except (OSError, subprocess.SubprocessError):
             ip = ""
-        if ip and ip not in ips:
+        if ip and ip.count(".") == 3 and ip not in ips:
             ips.append(ip)
     return [ip for ip in ips if not ip.startswith("127.")]
 
