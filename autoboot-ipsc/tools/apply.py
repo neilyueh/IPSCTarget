@@ -10,7 +10,7 @@ fn=g.find_line("func _start_drill_immediately")
 at=[s for s in sorted(g.LM) if s>fn and g.render(s,s+3)=="current_target_index = 0"][0]
 assert g.cs[g.toks[at+2][1]]==0
 g.toks[at+2][1]=g.const(1)
-# 2) 右上角顯示靶機 IP
+# 2) 最上方狀態列、Wi-Fi 圖示左邊顯示靶機 IP（圖示在 x 604–704、y 12–60）
 at=g.find_line("start_bootcamp_drill ( )")
 assert g.CM[at]==L(1)
 g.insert_before(at,[(L(1),"_setup_ip_label()")])
@@ -24,10 +24,11 @@ g.append([
  (L(1),"_ip_label.name = 'IpLabel'"),
  (L(1),"_ip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE"),
  (L(1),"_ip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT"),
- (L(1),"_ip_label.add_theme_font_size_override('font_size', 30)"),
+ (L(1),"_ip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER"),
+ (L(1),"_ip_label.add_theme_font_size_override('font_size', 28)"),
  (L(1),"_ip_label.modulate = Color(1.0, 1.0, 1.0, 0.85)"),
- (L(1),"_ip_label.position = Vector2(300, 130)"),
- (L(1),"_ip_label.size = Vector2(404, 44)"),
+ (L(1),"_ip_label.position = Vector2(190, 12)"),
+ (L(1),"_ip_label.size = Vector2(400, 46)"),
  (L(1),"holder.add_child(_ip_label)"),
  (L(1),"var gd = get_node_or_null('/root/GlobalData')"),
  (L(1),"if gd:"),
